@@ -83,8 +83,8 @@
         <p class="files">Format: <code>## Heading</code> starts a section. <code>- item</code> = bullet, <code>1. item</code> = numbered step, plain line = paragraph. Wrap words in <code>**double stars**</code> for bold.</p>
         <label>Technology (comma separated)<input id="pTech" placeholder="Python, Google Sheets"></label>
         <label>Buttons (one per line as <code>Label | https://link</code>)<textarea id="pLinks" rows="3"></textarea></label>
-        <div id="pImgBox" hidden class="muted">Current image: <span id="pImgName"></span> <label style="display:inline-flex;gap:6px;font-weight:400"><input type="checkbox" id="pImgKeep" checked> keep</label></div>
-        <label>Screenshot / cover image (optional)<input id="pFile" type="file" accept="image/*"></label>
+        <div id="pImgBox" hidden><span class="muted">Current images (untick to remove):</span><div class="keep" id="pImgList"></div></div>
+        <label>Screenshots / images (select several at once)<input id="pFile" type="file" accept="image/*" multiple></label>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="saveProj">Save project</button><button class="btn plain" id="cancelProj" hidden>Cancel edit</button></div>
         <p class="status" id="projStatus" role="status"></p>
       </section>
@@ -250,31 +250,33 @@
   }
   function move(i,d){ update('projects.json',function(l){var j=i+d; if(j<0||j>=l.length)return l; var t=l[i];l[i]=l[j];l[j]=t;return l;},'Reorder projects').then(loadProjects).catch(function(e){alert(e.message)}); }
   function resetProj(){ editProj=null; ['pTitle','pBadge','pRole','pSummary','pSections','pTech','pLinks','pFile'].forEach(function(k){$(k).value='';});
-    $('projHead').textContent='New project';$('cancelProj').hidden=true;$('pImgBox').hidden=true; $('pImgKeep').checked=true; }
+    $('projHead').textContent='New project';$('cancelProj').hidden=true;$('pImgBox').hidden=true; $('pImgList').innerHTML=''; }
   function startEditProj(x){
     editProj=x; $('projHead').textContent='Edit project';$('cancelProj').hidden=false;
     $('pTitle').value=x.title;$('pBadge').value=x.badge||'';$('pRole').value=x.role||'';$('pSummary').value=x.summary||'';
     $('pSections').value=serialize(x.sections);$('pTech').value=(x.tech||[]).join(', ');
     $('pLinks').value=(x.links||[]).map(function(l){return l.label+' | '+l.url}).join('\n');
-    $('pImgBox').hidden=!x.image;$('pImgName').textContent=x.image?x.image.split('/').pop():'';$('pImgKeep').checked=true;
+    var imgs=x.images||(x.image?[x.image]:[]), il=$('pImgList'); il.innerHTML='';
+    imgs.forEach(function(src){var l=document.createElement('label');l.innerHTML='<input type="checkbox" checked> ';l.firstChild.dataset.src=src;l.append(src.split('/').pop().slice(0,28));il.appendChild(l);});
+    $('pImgBox').hidden=!imgs.length;
     tab(false); scrollTo({top:0,behavior:'smooth'});
   }
   $('cancelProj').onclick=resetProj;
   $('saveProj').onclick=function(){
     var st=$('projStatus'), title=$('pTitle').value.trim(); if(!title){say(st,'Please add a title.','err');return;}
-    var f=$('pFile').files[0]; if(f&&tooBig([f],st))return;
+    var fl=[].slice.call($('pFile').files); if(tooBig(fl,st))return;
     $('saveProj').disabled=true; say(st,'Working…');
-    var oldImg=editProj&&editProj.image||'', image=oldImg;
-    if(oldImg&&!$('pImgKeep').checked) image='';
-    (f?upload([f],'assets/projects/',st):Promise.resolve([])).then(function(u){
-      if(u.length) image=u[0].src;
+    var keepI=[],dropI=[];
+    [].forEach.call($('pImgList').querySelectorAll('input'),function(i){(i.checked?keepI:dropI).push(i.dataset.src);});
+    upload(fl,'assets/projects/',st).then(function(u){
+      var images=keepI.concat(u.map(function(m){return m.src}));
       var p={id:editProj?editProj.id:slug(title)+'-'+Date.now().toString(36),title:title,badge:$('pBadge').value.trim(),role:$('pRole').value.trim(),summary:$('pSummary').value.trim(),
-        image:image,sections:parse($('pSections').value),
+        images:images,sections:parse($('pSections').value),
         tech:$('pTech').value.split(',').map(function(s){return s.trim()}).filter(Boolean),
         links:$('pLinks').value.split('\n').map(function(s){var a=s.split('|');return a.length>1?{label:a[0].trim(),url:a.slice(1).join('|').trim()}:null;}).filter(Boolean)};
       say(st,'Saving…');
       return update('projects.json',function(l){ if(editProj){return l.map(function(y){return y.id===p.id?p:y});} l.push(p); return l; },(editProj?'Edit project: ':'Add project: ')+title);
-    }).then(function(){ if(oldImg&&oldImg!==image) return delFile(oldImg); })
+    }).then(function(){ return Promise.all(dropI.map(delFile)); })
       .then(function(){ say(st,'Saved! The site updates in about a minute.','ok'); resetProj(); loadProjects(); })
       .catch(function(e){say(st,'Failed: '+e.message,'err');}).then(function(){$('saveProj').disabled=false;});
   };

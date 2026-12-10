@@ -52,10 +52,15 @@
 
   // ---- Projects: load projects.json (managed from admin.html) ----
   function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function gallery(p) {
+    var im = p.images || (p.image ? [p.image] : []);
+    if (!im.length) return '';
+    return '<div class="gallery n' + Math.min(im.length, 3) + '">' + im.map(function (s) { return '<a href="' + esc(s) + '" target="_blank" rel="noopener"><img src="' + esc(s) + '" alt="' + esc(p.title) + ' screenshot" loading="lazy"></a>'; }).join('') + '</div>';
+  }
   function projectHtml(p) {
     var h = '<span class="badge">' + esc(p.badge || 'Project') + '</span><h3>' + esc(p.title) + '</h3>' +
       (p.summary ? '<p class="lead2">' + esc(p.summary) + '</p>' : '') + (p.role ? '<p><strong>My role:</strong> ' + esc(p.role) + '</p>' : '') +
-      (p.image ? '<img class="p-img" src="' + esc(p.image) + '" alt="' + esc(p.title) + '" loading="lazy">' : '');
+      gallery(p);
     (p.sections || []).forEach(function (s) {
       h += '<h4>' + esc(s.heading) + '</h4>';
       s.blocks.forEach(function (b) {
