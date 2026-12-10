@@ -1,59 +1,63 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- ============ EDIT: SEO & SOCIAL PREVIEW ============
-     Replace https://sarvesh0135.github.io/ with your final site URL.
-     Put a 1200x630 image at assets/og-image.png for the LinkedIn preview. -->
+<!-- ============ SEO & SOCIAL PREVIEW ============ -->
 <title>Sarvesh Agarwal — Business Analyst &amp; Process Automation</title>
-<meta name="description" content="Sarvesh Agarwal is an Executive Business Analyst (MBA FinTech) in Hyderabad who turns repetitive manual work into reliable workflows, dashboards and tools. Open to referrals and new roles.">
+<meta name="description" content="Sarvesh Agarwal is an Executive Business Analyst (MBA FinTech) in Hyderabad designing approval workflows, cost tracking, and executive dashboards. Open to referrals and new roles.">
 <meta name="author" content="Sarvesh Agarwal">
-<meta name="theme-color" content="#0f0d0c">
+<meta name="theme-color" content="#070a09">
 <link rel="canonical" href="https://sarvesh0135.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sarvesh Agarwal — Business Analyst &amp; Process Automation">
-<meta property="og:description" content="Business analyst building approval workflows, cost tracking and dashboards. Open to referrals.">
+<meta property="og:description" content="Turning informal operational chaos into auditable workflows, budget controls, and live dashboards.">
 <meta property="og:url" content="https://sarvesh0135.github.io/">
 <meta property="og:image" content="https://sarvesh0135.github.io/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<!-- Structured data (helps Google). Edit name/url/sameAs. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Sarvesh Agarwal","jobTitle":"Business Analyst &amp; Process Automation",
+{"@context":"https://schema.org","@type":"Person","name":"Sarvesh Agarwal","jobTitle":"Executive Business Analyst & Process Automation",
  "url":"https://sarvesh0135.github.io/","sameAs":["https://github.com/sarvesh0135","https://www.linkedin.com/in/sarveshagarwal18"]}
 </script>
-<!-- Apply saved theme before paint (prevents flash) -->
-<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
-<div id="glow" aria-hidden="true"></div>
+<!-- Ambient automation-rail canvas -->
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
 <div id="progress" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <a class="skip" href="#main">Skip to content</a>
 
+<!-- ================= NAVIGATION ================= -->
 <header class="nav" id="top">
   <div class="container nav-in">
-    <a class="logo" href="#top" aria-label="Home">SA<span>.</span></a>
+    <a class="logo" href="#top" aria-label="Sarvesh Agarwal Home">
+      <span class="logo-dot"></span>SARVESH<span class="accent">.</span>
+    </a>
     <nav id="menu" aria-label="Primary">
-      <a href="#intro">Intro</a>
-      <a href="#about">About</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Skills</a>
+      <a href="#simulator">Workflow</a>
       <a href="#projects">Projects</a>
-      <a href="#blog">Blog</a>
+      <a href="#experience">Journey</a>
+      <a href="#skills">Toolkit</a>
+      <a href="#blog">Notes</a>
       <a href="#contact">Contact</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn ghost pill navhire" href="#contact">Hire me</a>
+      <button id="cmdBtn" class="cmd-pill" title="Quick menu (Ctrl+K)" aria-label="Open command menu">
+        <span>Quick Jump</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="btn primary sm nav-cta" href="#contact">Hire / Refer</a>
       <button id="themeBtn" class="icon-btn" aria-label="Toggle dark / light mode">
-        <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
       <button id="burger" class="icon-btn burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
   </div>
@@ -62,220 +66,440 @@
 <main id="main">
 
 <!-- ================= 1. HERO ================= -->
-<section class="hero2" id="intro">
-  <div class="container hero2-in">
-    <div class="hero2-photo reveal">
-      <!-- EDIT: put your photo at assets/profile.jpg (square, face centered, ~800x800). Falls back to GitHub avatar. -->
-      <div class="photo-wrap" id="tilt">
-        <span class="ring"></span>
-        <img class="photo" src="assets/profile.jpg" alt="Sarvesh Agarwal" width="320" height="320" onerror="this.onerror=null;this.src='https://avatars.githubusercontent.com/u/173078742?v=4'">
-        <span class="chip c1">📊 Analytics</span><span class="chip c2">⚙️ Automation</span><span class="chip c3">💼 Fintech</span>
+<section class="hero" id="intro">
+  <div class="container hero-grid">
+    <div class="hero-copy reveal">
+      <div class="status-pill">
+        <span class="pulse"></span>
+        <span>Open to Business Analyst &amp; Automation Roles · Hyderabad</span>
       </div>
-      <!-- EDIT: social links -->
-      <ul class="socials">
-        <li><a href="https://www.linkedin.com/in/sarveshagarwal18" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6c.6-1 1.9-1.9 3.9-1.9 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z"/></svg>LinkedIn</a></li>
-        <li><a href="https://github.com/sarvesh0135" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a></li>
-        <li><a href="mailto:sarveshagarwal87@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</a></li>
-        <li><a href="https://wa.me/918096716693" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>WhatsApp</a></li>
-      </ul>
-    </div>
-    <div class="hero2-text reveal">
-      <p class="eyebrow2">Sarvesh Agarwal <i>|</i> Business Analyst &amp; Process Automation</p>
-      <h1 class="big">Turning manual work into <span class="rot" id="rot" aria-live="polite">automated workflows</span><span class="caret">|</span></h1>
-      <p class="lead">Executive Business Analyst (MBA FinTech) in Hyderabad. I design approval workflows, cost tracking and dashboards that give teams clarity, speed and control. Currently open to new roles and referrals.</p>
-      <div class="btns">
-        <a class="btn primary pill" href="#contact">Hire me</a>
-        <a class="btn ghost pill" href="https://www.linkedin.com/in/sarveshagarwal18" target="_blank" rel="noopener">Connect on LinkedIn</a>
-        <a class="btn ghost pill" href="assets/resume.pdf" download>Resume ↓</a>
+      <h1 class="hero-title">
+        I turn manual<br>
+        chaos into <span class="type-wrap"><span id="rot">auditable workflows</span><span class="caret">_</span></span>
+      </h1>
+      <p class="hero-lead">
+        <strong>Sarvesh Agarwal</strong> — Executive Business Analyst &amp; MBA (FinTech). I design multi-level approval systems, pan-India cost &amp; revenue trackers, and internal tools that replace spreadsheet bottlenecks with live clarity.
+      </p>
+      <div class="hero-btns">
+        <a class="btn primary" href="#projects">Explore Projects →</a>
+        <a class="btn ghost" href="#simulator">Try Live Workflow</a>
+        <a class="btn subtle" href="assets/resume.pdf" download>Resume ↓</a>
       </div>
-      <p class="live"><span class="dot"></span> Open to opportunities · Hyderabad, India</p>
+      <div class="hero-quick">
+        <button class="copy-email" id="copyEmail" data-email="sarveshagarwal87@gmail.com">
+          <span class="mono">sarveshagarwal87@gmail.com</span>
+          <span class="copy-badge">Copy</span>
+        </button>
+        <div class="social-row">
+          <a href="https://www.linkedin.com/in/sarveshagarwal18" target="_blank" rel="noopener" aria-label="LinkedIn">LinkedIn ↗</a>
+          <a href="https://github.com/sarvesh0135" target="_blank" rel="noopener" aria-label="GitHub">GitHub ↗</a>
+          <a href="https://wa.me/918096716693" target="_blank" rel="noopener" aria-label="WhatsApp">WhatsApp ↗</a>
+        </div>
+      </div>
     </div>
-  </div>
-  <div class="marquee" aria-hidden="true"><div class="track">
-    <span>Google Apps Script</span><span>Workflow design</span><span>Power BI</span><span>Python</span><span>Approval systems</span><span>Cost &amp; revenue reporting</span><span>Contract audit</span><span>KYC &amp; compliance</span><span>Google Sheets</span><span>Dashboards</span>
-    <span>Google Apps Script</span><span>Workflow design</span><span>Power BI</span><span>Python</span><span>Approval systems</span><span>Cost &amp; revenue reporting</span><span>Contract audit</span><span>KYC &amp; compliance</span><span>Google Sheets</span><span>Dashboards</span>
-  </div></div>
-</section>
 
-<!-- ================= HOW I WORK (interactive) ================= -->
-<section class="section how">
-  <div class="container reveal">
-    <p class="kicker">How I work</p>
-    <h2 class="title">From messy process to live dashboard</h2>
-    <div class="flow" id="flow" role="tablist">
-      <button class="node active" role="tab" data-step="0">📥 1 · Trigger</button><div class="wire"></div>
-      <button class="node" role="tab" data-step="1">🧹 2 · Clean &amp; validate</button><div class="wire"></div>
-      <button class="node" role="tab" data-step="2">🧮 3 · Calculate</button><div class="wire"></div>
-      <button class="node" role="tab" data-step="3">📊 4 · Report</button>
-    </div>
-    <p class="flow-detail" id="flowDetail" aria-live="polite"></p>
-  </div>
-</section>
-<!-- ================= 2. ABOUT ================= -->
-<section id="about" class="section">
-  <div class="container grid-2">
-    <div class="reveal">
-      <p class="kicker">About</p>
-      <h2 class="title">Making work run itself</h2>
-      <!-- EDIT: your story -->
-      <p>I'm Sarvesh, an Executive Business Analyst (MBA in FinTech) based in Hyderabad. I find the slow, error-prone steps in a business process and replace them with something fast and dependable. At Gamlaa Bioscapes I handle pan-India cost tracking, manpower costing, revenue reporting and contract audits, and I design the workflow tools that support them.</p><p>Before that I worked in fintech transaction monitoring and KYC at Fi Money, and in finance operations with Tally Prime.</p>
-      <p>I like shipping small, working tools end to end: understand the process, model the data, automate the flow, and present the result in a clean dashboard anyone can use.</p>
-      <p>I'm now looking to bring that mindset to a team working on automation, RPA or workflow roles.</p>
-    </div>
-    <div class="reveal">
-      <div class="cards-3">
-        <!-- EDIT: strengths -->
-        <div class="mini"><h3>🎯 Process thinking</h3><p>Map the as-is, remove waste, then automate what's left.</p></div>
-        <div class="mini"><h3>🔌 Fintech &amp; compliance</h3><p>Transaction monitoring, KYC and audit-ready records.</p></div>
-        <div class="mini"><h3>📈 Data &amp; reporting</h3><p>Dashboards and exports leaders can act on.</p></div>
-        <div class="mini"><h3>🌱 Always learning</h3><p>Currently deepening C++, workflow engines and AI agents.</p></div>
-      </div>
-      <div class="stats">
-        <!-- EDIT: numbers (data-count animates) -->
-        <div><b data-count="5">0</b><span>Regions served</span></div>
-        <div><b data-count="3">0</b><span>Approval levels built</span></div>
-        <div><b data-count="2">0</b><span>Featured projects</span></div>
+    <div class="hero-visual reveal">
+      <div class="portrait-stage" id="tilt">
+        <div class="orbit orbit-1" aria-hidden="true"></div>
+        <div class="orbit orbit-2" aria-hidden="true"></div>
+        <!-- Upload your own photo from /admin.html (Profile photo tab) or save as assets/profile.jpg -->
+        <div class="portrait-frame">
+          <img class="portrait" src="assets/profile.jpg" alt="Sarvesh Agarwal" width="320" height="320" onerror="this.onerror=null;this.src='https://avatars.githubusercontent.com/u/173078742?v=4'">
+        </div>
+        <div class="float-card fc-1">
+          <span class="mono fc-k">SCOPE</span>
+          <strong>5 Regions · Pan-India</strong>
+        </div>
+        <div class="float-card fc-2">
+          <span class="mono fc-k">EDUCATION</span>
+          <strong>MBA in FinTech</strong>
+        </div>
+        <div class="float-card fc-3">
+          <span class="mono fc-k">APPROVAL ENGINE</span>
+          <strong>3-Level · Budget Guard</strong>
+        </div>
       </div>
     </div>
   </div>
-</section>
 
-<!-- ================= EXPERIENCE (from resume — EDIT) ================= -->
-<section id="experience" class="section alt">
+  <!-- Live Telemetry Strip -->
   <div class="container">
-    <p class="kicker">Experience</p>
-    <h2 class="title">Where I've worked</h2>
-    <ol class="timeline">
-      <li class="reveal"><span class="when">May 2026 – Present</span><h3>Executive Business Analyst</h3><p class="org">Gamlaa Bioscapes Pvt Ltd</p>
-        <ul><li>Pan-India operations analysis for clients across Maharashtra, Delhi, Karnataka, Hyderabad and Chennai.</li><li>Manpower deployment and cost tracking, revenue reports and purchase-order / contract audits.</li><li>Designed and built the plant replacement approval automation.</li></ul></li>
-      <li class="reveal"><span class="when">Oct 2025 – May 2026</span><h3>Financial Analyst Intern</h3><p class="org">Gamlaa Bioscapes Pvt Ltd</p>
-        <ul><li>Inventory costing, gardener scheduling and manpower costs, plant replacement cost tracking.</li></ul></li>
-      <li class="reveal"><span class="when">Dec 2024 – Mar 2025</span><h3>Transaction Monitoring Intern</h3><p class="org">Fi Money</p>
-        <ul><li>Real-time fraud monitoring, KYC verification and escalation of high-risk cases.</li></ul></li>
-      <li class="reveal"><span class="when">Dec 2022 – Jul 2023</span><h3>Finance Operations Associate</h3><p class="org">Radharam Marketing Pvt Ltd</p>
-        <ul><li>E-Way Bills on Tally Prime, petty cash audit and bank reconciliation support.</li></ul></li>
-    </ol>
-  </div>
-</section>
-<!-- ================= 3. SKILLS ================= -->
-<section id="skills" class="section alt">
-  <div class="container">
-    <p class="kicker">Skills &amp; Tools</p>
-    <h2 class="title">My automation toolkit</h2>
-    <!-- EDIT: add/remove chips. Group by category. -->
-    <div class="skill-grid">
-      <div class="skill-group reveal"><h3>Automation platforms</h3>
-        <div class="chips"><span>Google Apps Script</span><span>Google Sheets / Drive</span><span>GitHub Actions</span><span>Workflow design</span><span>Approval systems</span></div></div>
-      <div class="skill-group reveal"><h3>Programming</h3>
-        <div class="chips"><span>Python</span><span>JavaScript</span><span>HTML / CSS</span><span>C++ (learning)</span></div></div>
-      <div class="skill-group reveal"><h3>Data &amp; reporting</h3>
-        <div class="chips"><span>Power BI</span><span>Excel / Sheets</span><span>Chart.js</span><span>Dashboards</span><span>Cost &amp; revenue reporting</span><span>Tally Prime</span></div></div>
-      <div class="skill-group reveal"><h3>Integrations</h3>
-        <div class="chips"><span>KYC &amp; transaction monitoring</span><span>Contract / PO audit</span><span>E-Way Bills</span><span>Git &amp; GitHub</span></div></div>
+    <div class="telemetry reveal">
+      <div class="tel-item"><b data-count="5">0</b><span>Pan-India Regions Analyzed</span></div>
+      <div class="tel-item"><b data-count="3">0</b><span>Tier Approval Engine Built</span></div>
+      <div class="tel-item"><b data-count="2">0</b><span>Flagship Systems Shipped</span></div>
+      <div class="tel-item"><b data-count="100" data-suffix="%">0</b><span>Zero-License Cloud Tooling</span></div>
     </div>
-    <p class="note">Edit the lists above to match your real stack — remove anything you don't want to be asked about.</p>
   </div>
 </section>
 
-<!-- ================= 4. PROJECTS ================= -->
-<section id="projects" class="section">
+<!-- ================= 2. INTERACTIVE WORKFLOW SIMULATOR ================= -->
+<section class="section alt" id="simulator">
   <div class="container">
-    <p class="kicker">Automation Projects</p>
-    <h2 class="title">Featured work</h2>
-    <p class="sub">Two projects I'm proudest of: one built for a company, one built for myself. More on my <a href="https://github.com/sarvesh0135" target="_blank" rel="noopener">GitHub</a>.</p>
+    <div class="sec-head reveal">
+      <div>
+        <p class="kicker"><span class="mono">01 /</span> Interactive Demo</p>
+        <h2 class="title">See how I think about <span class="em">process design</span></h2>
+      </div>
+      <p class="sec-desc">Toggle between the old manual process and my automated workflow — then test the live budget-routing rule below.</p>
+    </div>
 
-    <!-- ===== FEATURED CASE STUDY: Plant Replacement Automation ===== -->
-    <!-- Projects load from projects.json. Add / edit / delete them in /admin.html -->
-    <div id="projectList"></div>
+    <div class="sim-shell spot-card reveal">
+      <div class="sim-top">
+        <div class="seg-toggle" role="tablist" aria-label="Workflow mode">
+          <button class="seg active" id="modeAfter" role="tab" aria-selected="true">✦ Automated Workflow</button>
+          <button class="seg" id="modeBefore" role="tab" aria-selected="false">⚠ Before (WhatsApp &amp; Calls)</button>
+        </div>
+        <span class="sim-badge mono" id="simStatus">STATUS: AUDITABLE · LIVE</span>
+      </div>
+
+      <!-- Visual 4-Node Pipeline -->
+      <div class="pipe" id="simPipe">
+        <button class="pipe-node active" data-node="0">
+          <span class="mono pn-num">01</span>
+          <strong class="pn-title">Mobile Intake</strong>
+          <small class="pn-sub">Photos + Mandatory Cause</small>
+        </button>
+        <div class="pipe-wire"><span></span></div>
+        <button class="pipe-node" data-node="1">
+          <span class="mono pn-num">02</span>
+          <strong class="pn-title">Budget Guard</strong>
+          <small class="pn-sub">Allowance vs. Order Cost</small>
+        </button>
+        <div class="pipe-wire"><span></span></div>
+        <button class="pipe-node" data-node="2">
+          <span class="mono pn-num">03</span>
+          <strong class="pn-title">PIN Approval</strong>
+          <small class="pn-sub">Line-by-Line · 3 Levels</small>
+        </button>
+        <div class="pipe-wire"><span></span></div>
+        <button class="pipe-node" data-node="3">
+          <span class="mono pn-num">04</span>
+          <strong class="pn-title">Live Dashboard</strong>
+          <small class="pn-sub">Tracker + Daily Digest</small>
+        </button>
+      </div>
+
+      <div class="sim-explain" id="simExplain"></div>
+
+      <!-- Interactive Budget Rule Playground -->
+      <div class="rule-box">
+        <div class="rule-head">
+          <div>
+            <span class="mono rule-k">TRY THE BUDGET RULE LIVE</span>
+            <h3>Auto-approve small spends, escalate large ones</h3>
+          </div>
+          <div class="rule-verdict ok" id="ruleVerdict">✓ Fast-Track Approved (Level 1)</div>
+        </div>
+        <div class="rule-controls">
+          <label>
+            <div class="lbl-row"><span>Site Monthly Allowance</span><strong class="mono" id="allowVal">₹15,000</strong></div>
+            <input type="range" id="allowRange" min="5000" max="50000" step="1000" value="15000">
+          </label>
+          <label>
+            <div class="lbl-row"><span>Replacement Order Cost</span><strong class="mono" id="orderVal">₹8,500</strong></div>
+            <input type="range" id="orderRange" min="1000" max="50000" step="500" value="8500">
+          </label>
+        </div>
+        <div class="rule-meter">
+          <div class="meter-track"><div class="meter-fill" id="meterFill" style="width:56%"></div></div>
+          <p class="mono meter-note" id="meterNote">57% of monthly allowance used → Approved after Site ASM review, no management bottleneck.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. FEATURED PROJECTS (Dynamic from projects.json) ================= -->
+<section class="section" id="projects">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div>
+        <p class="kicker"><span class="mono">02 /</span> Selected Work</p>
+        <h2 class="title">Systems I've <span class="em">designed &amp; shipped</span></h2>
+      </div>
+      <p class="sec-desc">Two flagship builds: one pan-India operational workflow for an enterprise team, and one personal finance PWA I use every day.</p>
+    </div>
+
+    <!-- Loaded dynamically from projects.json (manage via /admin.html) -->
+    <div id="projectList" class="proj-stack"></div>
     <p class="more" id="projectsEmpty" hidden>Projects coming soon.</p>
   </div>
 </section>
 
-<!-- ================= 5. BLOG ================= -->
-<section id="blog" class="section alt">
+<!-- ================= 4. INTERACTIVE ROI CALCULATOR ================= -->
+<section class="section alt" id="calculator">
   <div class="container">
-    <p class="kicker">Blog / Posts</p>
-    <h2 class="title">Project notes &amp; updates</h2>
-    <!-- Posts load from posts.json. Publish them privately from /admin.html (see README). -->
+    <div class="calc-card spot-card reveal">
+      <div class="calc-left">
+        <p class="kicker"><span class="mono">03 /</span> Impact Estimator</p>
+        <h2 class="title">What does manual follow-up actually cost?</h2>
+        <p class="sec-desc">Adjust the sliders to estimate how much team time a structured workflow frees up every month.</p>
+        <div class="calc-sliders">
+          <label>
+            <div class="lbl-row"><span>Active Sites / Teams</span><strong class="mono" id="cSitesVal">12</strong></div>
+            <input type="range" id="cSites" min="1" max="50" value="12">
+          </label>
+          <label>
+            <div class="lbl-row"><span>Requests per Site / Month</span><strong class="mono" id="cReqVal">8</strong></div>
+            <input type="range" id="cReq" min="1" max="30" value="8">
+          </label>
+          <label>
+            <div class="lbl-row"><span>Minutes Spent Chasing Each Manually</span><strong class="mono" id="cMinVal">25 min</strong></div>
+            <input type="range" id="cMin" min="5" max="60" step="5" value="25">
+          </label>
+        </div>
+      </div>
+      <div class="calc-right">
+        <div class="roi-box">
+          <span class="mono roi-k">ESTIMATED TIME RECLAIMED</span>
+          <div class="roi-big"><span id="roiHours">32</span><small>hrs / mo</small></div>
+          <p class="roi-sub">Assuming ~80% reduction in manual follow-ups, data entry, and approval chasing.</p>
+          <div class="roi-mini">
+            <div><b id="roiYear">384 hrs</b><span>Saved per year</span></div>
+            <div><b id="roiOrders">96</b><span>Tracked requests / mo</span></div>
+          </div>
+          <a class="btn primary full" href="#contact">Let's automate your workflow →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. EXPERIENCE, EDUCATION & CERTS ================= -->
+<section class="section" id="experience">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div>
+        <p class="kicker"><span class="mono">04 /</span> Journey</p>
+        <h2 class="title">Experience &amp; <span class="em">credentials</span></h2>
+      </div>
+      <p class="sec-desc">Bridging financial operations, fintech risk &amp; compliance, and hands-on workflow automation.</p>
+    </div>
+
+    <div class="journey-grid">
+      <div class="reveal">
+        <h3 class="col-head mono">WORK EXPERIENCE</h3>
+        <ol class="timeline">
+          <li class="spot-card">
+            <span class="when mono">May 2026 – Present</span>
+            <h4>Executive Business Analyst</h4>
+            <p class="org">Gamlaa Bioscapes Pvt Ltd</p>
+            <ul>
+              <li>Pan-India operations analysis across Maharashtra, Delhi, Karnataka, Hyderabad, and Chennai.</li>
+              <li>Manpower deployment tracking, manpower costing, revenue reporting, and PO/contract auditing.</li>
+              <li>Designed and built the PAN-India plant replacement approval automation with site billing, order cost, and SKU notifications.</li>
+            </ul>
+          </li>
+          <li class="spot-card">
+            <span class="when mono">Oct 2025 – May 2026</span>
+            <h4>Financial Analyst Intern</h4>
+            <p class="org">Gamlaa Bioscapes Pvt Ltd</p>
+            <ul>
+              <li>Managed pan-India inventory costing, gardener schedules, manpower costs, and plant replacement expenses.</li>
+            </ul>
+          </li>
+          <li class="spot-card">
+            <span class="when mono">Dec 2024 – Mar 2025</span>
+            <h4>Transaction Monitoring Intern</h4>
+            <p class="org">Fi Money</p>
+            <ul>
+              <li>Monitored real-time transactions to detect and block fraudulent accounts; performed KYC verification and escalated high-risk cases to compliance.</li>
+            </ul>
+          </li>
+          <li class="spot-card">
+            <span class="when mono">Dec 2022 – Jul 2023</span>
+            <h4>Finance Operations Associate</h4>
+            <p class="org">Radharam Marketing Pvt Ltd</p>
+            <ul>
+              <li>Generated E-Way Bills on Tally Prime, audited petty cash entries, and supported bank reconciliation.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div class="reveal">
+        <h3 class="col-head mono">EDUCATION</h3>
+        <div class="edu-list">
+          <div class="edu-card spot-card">
+            <span class="mono when">2023 – 2025</span>
+            <h4>MBA in FinTech</h4>
+            <p class="org">Koneru Lakshmaiah Global Business School, Hyderabad</p>
+          </div>
+          <div class="edu-card spot-card">
+            <span class="mono when">2020 – 2023</span>
+            <h4>BBA in Finance</h4>
+            <p class="org">Koneru Lakshmaiah Global Business School, Hyderabad</p>
+          </div>
+        </div>
+
+        <h3 class="col-head mono" style="margin-top:34px">CERTIFICATIONS</h3>
+        <ul class="cert-list">
+          <li class="spot-card"><strong>Google Data Analytics Professional Certificate</strong><span class="mono">Google · Coursera</span></li>
+          <li class="spot-card"><strong>Fintech &amp; the Transformation in Financial Services</strong><span class="mono">Copenhagen Business School</span></li>
+          <li class="spot-card"><strong>Understanding Equity Derivatives</strong><span class="mono">NISM</span></li>
+          <li class="spot-card"><strong>Tally ERP 9 &amp; Tally Prime with GST</strong><span class="mono">Udemy</span></li>
+        </ul>
+
+        <div class="lang-strip spot-card">
+          <span class="mono">LANGUAGES</span>
+          <strong>English · Hindi · Telugu</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. INTERACTIVE FILTERABLE SKILLS ================= -->
+<section class="section alt" id="skills">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div>
+        <p class="kicker"><span class="mono">05 /</span> Toolkit</p>
+        <h2 class="title">Skills &amp; <span class="em">capabilities</span></h2>
+      </div>
+      <div class="filter-bar" role="tablist" aria-label="Filter skills">
+        <button class="f-pill active" data-filter="all">All</button>
+        <button class="f-pill" data-filter="automation">Automation</button>
+        <button class="f-pill" data-filter="analytics">Analytics &amp; BI</button>
+        <button class="f-pill" data-filter="finance">Finance &amp; Risk</button>
+        <button class="f-pill" data-filter="code">Code &amp; Web</button>
+      </div>
+    </div>
+
+    <div class="skill-cards reveal" id="skillGrid">
+      <div class="sk-card spot-card" data-cat="automation">
+        <span class="mono sk-cat">AUTOMATION</span>
+        <h3>Workflow &amp; Approval Systems</h3>
+        <div class="chips"><span>Google Apps Script</span><span>Google Workspace</span><span>UiPath</span><span>GitHub Actions</span><span>Process Mapping</span><span>Budget Controls</span></div>
+      </div>
+      <div class="sk-card spot-card" data-cat="analytics">
+        <span class="mono sk-cat">ANALYTICS &amp; BI</span>
+        <h3>Reporting &amp; Dashboards</h3>
+        <div class="chips"><span>Power BI</span><span>Microsoft Excel</span><span>Google Sheets</span><span>Chart.js</span><span>Cost &amp; Revenue Analysis</span><span>Manpower Costing</span></div>
+      </div>
+      <div class="sk-card spot-card" data-cat="finance">
+        <span class="mono sk-cat">FINANCE &amp; RISK</span>
+        <h3>FinOps, Audit &amp; Compliance</h3>
+        <div class="chips"><span>Transaction Monitoring</span><span>KYC &amp; Fraud Detection</span><span>Contract &amp; PO Auditing</span><span>Tally Prime / ERP 9</span><span>Zoho Books</span><span>GST &amp; E-Way Bills</span></div>
+      </div>
+      <div class="sk-card spot-card" data-cat="code">
+        <span class="mono sk-cat">CODE &amp; WEB</span>
+        <h3>Custom Internal Tools</h3>
+        <div class="chips"><span>JavaScript</span><span>Python</span><span>HTML / CSS</span><span>PWA Apps</span><span>REST APIs</span><span>Git &amp; GitHub</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. BLOG / PROJECT NOTES (Dynamic from posts.json) ================= -->
+<section class="section" id="blog">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div>
+        <p class="kicker"><span class="mono">06 /</span> Field Notes</p>
+        <h2 class="title">Project notes &amp; <span class="em">updates</span></h2>
+      </div>
+      <p class="sec-desc">Short write-ups, screenshots, and demos of what I'm building and learning.</p>
+    </div>
+
+    <!-- Posts load from posts.json (manage privately at /admin.html) -->
     <div class="posts" id="posts"></div>
     <p class="more" id="postsEmpty" hidden>No posts yet. Check back soon.</p>
   </div>
 </section>
 
-<!-- ================= 6. OPEN TO OPPORTUNITIES ================= -->
+<!-- ================= 8. OPEN TO OPPORTUNITIES BANNER ================= -->
 <section class="banner" id="opportunities">
   <div class="container banner-in reveal">
     <div>
-      <p class="kicker light">Open to opportunities</p>
-      <h2>I'm looking for referrals in automation roles</h2>
-      <!-- EDIT: target roles -->
+      <p class="kicker"><span class="mono">07 /</span> Open to Referrals</p>
+      <h2>Looking for Business Analyst &amp; Process Automation roles</h2>
       <ul class="roles">
-        <li>Business Analyst &amp; Process Automation</li><li>RPA Developer</li><li>Workflow / Integration Engineer</li><li>Business Analyst (Automation)</li><li>Data &amp; Reporting Automation</li>
+        <li>Business Analyst</li>
+        <li>Process Automation / Workflow</li>
+        <li>Financial / FinOps Analyst</li>
+        <li>Operations Analytics</li>
+        <li>Fintech Risk &amp; Compliance</li>
       </ul>
-      <p>Hiring manager, recruiter or fellow automation pro? A referral or a quick chat goes a long way.</p>
+      <p>Hiring manager, recruiter, or fellow builder? A referral or a 15-minute intro chat goes a long way.</p>
     </div>
-    <a class="btn light" href="#contact">Refer me</a>
+    <div class="banner-btns">
+      <a class="btn primary" href="#contact">Refer or Hire Me →</a>
+      <a class="btn ghost" href="assets/resume.pdf" download>Download Resume</a>
+    </div>
   </div>
 </section>
 
-<!-- ================= 7. CONTACT ================= -->
-<section id="contact" class="section">
-  <div class="container grid-2">
+<!-- ================= 9. CONTACT ================= -->
+<section class="section" id="contact">
+  <div class="container contact-grid">
     <div class="reveal">
-      <p class="kicker">Contact / Network</p>
-      <h2 class="title">Let's connect</h2>
-      <p>Open to referrals, interviews, collaborations and friendly networking chats. I reply within a couple of days.</p>
-      <!-- EDIT: all links -->
-      <ul class="links">
-        <li><a href="https://www.linkedin.com/in/sarveshagarwal18" target="_blank" rel="noopener">🔗 LinkedIn</a></li>
-        <li><a href="https://github.com/sarvesh0135" target="_blank" rel="noopener">💻 GitHub — sarvesh0135</a></li>
-        <li><a href="mailto:sarveshagarwal87@gmail.com">✉️ sarveshagarwal87@gmail.com</a></li>
-        <li><a href="https://wa.me/918096716693" target="_blank" rel="noopener">💬 WhatsApp</a></li>
-        <li><a href="tel:+918096716693">📞 +91 80967 16693</a></li>
+      <p class="kicker"><span class="mono">08 /</span> Connect</p>
+      <h2 class="title">Let's build something <span class="em">useful</span></h2>
+      <p class="sec-desc">Open to referrals, full-time roles, and conversations around operations automation and FinTech analytics.</p>
+      <ul class="contact-links">
+        <li><a class="spot-card" href="https://www.linkedin.com/in/sarveshagarwal18" target="_blank" rel="noopener"><span class="mono">LINKEDIN</span><strong>linkedin.com/in/sarveshagarwal18 ↗</strong></a></li>
+        <li><a class="spot-card" href="mailto:sarveshagarwal87@gmail.com"><span class="mono">EMAIL</span><strong>sarveshagarwal87@gmail.com ↗</strong></a></li>
+        <li><a class="spot-card" href="https://github.com/sarvesh0135" target="_blank" rel="noopener"><span class="mono">GITHUB</span><strong>github.com/sarvesh0135 ↗</strong></a></li>
+        <li><a class="spot-card" href="https://wa.me/918096716693" target="_blank" rel="noopener"><span class="mono">WHATSAPP / PHONE</span><strong>+91 80967 16693 ↗</strong></a></li>
       </ul>
     </div>
-    <!-- EDIT: replace YOUR_FORM_ID with your Formspree form id (formspree.io → New form).
-         Using Netlify instead? Remove the action attr and add: data-netlify="true" name="contact" -->
-    <form class="form reveal" id="contactForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-      <label>Name<input name="name" required autocomplete="name"></label>
-      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+
+    <!-- Replace YOUR_FORM_ID with your Formspree ID to receive messages directly in Gmail -->
+    <form class="form spot-card reveal" id="contactForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+      <h3 style="margin:0 0 4px">Send a quick message</h3>
+      <label>Name<input name="name" required autocomplete="name" placeholder="Your name"></label>
+      <label>Email<input type="email" name="email" required autocomplete="email" placeholder="you@company.com"></label>
       <label>I am a…
-        <select name="type"><option>Recruiter / Hiring manager</option><option>Offering a referral</option><option>Fellow professional</option><option>Other</option></select>
+        <select name="type">
+          <option>Recruiter / Hiring manager</option>
+          <option>Offering a referral</option>
+          <option>Interested in workflow automation</option>
+          <option>Fellow professional</option>
+        </select>
       </label>
-      <label>Message<textarea name="message" rows="5" required></textarea></label>
-      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none"><!-- spam trap -->
-      <button class="btn primary" type="submit">Send message</button>
+      <label>Message<textarea name="message" rows="4" required placeholder="Tell me about the role, team, or workflow..."></textarea></label>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
+      <button class="btn primary full" type="submit">Send message →</button>
       <p class="status" id="formStatus" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
 </main>
 
-<!-- ================= 8. FOOTER ================= -->
+<!-- ================= FOOTER ================= -->
 <footer class="footer">
   <div class="container foot-in">
-    <p>© <span id="year"></span> Sarvesh Agarwal. Built with plain HTML, CSS &amp; JS.</p>
+    <p>© <span id="year"></span> Sarvesh Agarwal · Hyderabad, India</p>
     <div class="foot-links">
       <a href="https://www.linkedin.com/in/sarveshagarwal18" target="_blank" rel="noopener">LinkedIn</a>
       <a href="https://github.com/sarvesh0135" target="_blank" rel="noopener">GitHub</a>
       <a href="mailto:sarveshagarwal87@gmail.com">Email</a>
-      <!-- EDIT: put your PDF at assets/resume.pdf -->
-      <a class="btn small" href="assets/resume.pdf" download>⬇ Download resume</a>
+      <a class="btn primary sm" href="assets/resume.pdf" download>Resume ↓</a>
     </div>
   </div>
 </footer>
 
-<dialog id="postDlg" class="dlg"><button class="dlg-close icon-btn" aria-label="Close">✕</button><div id="dlgBody"></div></dialog>
+<!-- ================= MODALS: Post Reader, Lightbox, Command Palette ================= -->
+<dialog id="postDlg" class="dlg">
+  <button class="dlg-close icon-btn" aria-label="Close">✕</button>
+  <div id="dlgBody"></div>
+</dialog>
+
+<dialog id="lightbox" class="lbox">
+  <button class="lbox-close icon-btn" aria-label="Close image">✕</button>
+  <img id="lboxImg" src="" alt="">
+  <p id="lboxCap" class="mono"></p>
+</dialog>
+
+<dialog id="cmdDlg" class="cmd-dlg">
+  <div class="cmd-head">
+    <input id="cmdInput" type="text" placeholder="Type a command or section... (Esc to close)" autocomplete="off">
+  </div>
+  <div id="cmdList" class="cmd-list" role="listbox"></div>
+</dialog>
 
 <script src="script.js" defer></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
