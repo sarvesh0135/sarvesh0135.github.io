@@ -45,7 +45,19 @@
   </section>
 
   <div id="app" hidden style="display:grid;gap:20px">
-    <div class="tabs"><button class="btn plain on" id="tabPosts">Blog posts</button><button class="btn plain" id="tabProjects">Projects</button><button class="btn plain" id="lock" style="flex:0 0 auto">Lock</button></div>
+    <div class="tabs"><button class="btn plain on" id="tabPosts">Blog posts</button><button class="btn plain" id="tabProjects">Projects</button><button class="btn plain" id="tabPhoto">Profile photo</button><button class="btn plain" id="lock" style="flex:0 0 auto">Lock</button></div>
+
+    <!-- ===== PROFILE PHOTO ===== -->
+    <div id="viewPhoto" style="display:grid;gap:20px" hidden>
+      <section class="panel">
+        <h2 style="margin:0">Profile photo</h2>
+        <p class="muted">Upload a clear square-ish photo of yourself. It replaces the circular hero photo on your homepage (<code>assets/profile.jpg</code>).</p>
+        <img id="photoPreview" src="assets/profile.jpg" alt="Current profile photo" style="width:160px;height:160px;border-radius:50%;object-fit:cover;border:3px solid var(--accent)" onerror="this.onerror=null;this.src='https://avatars.githubusercontent.com/u/173078742?v=4'">
+        <label>Choose photo (JPG / PNG / WebP)<input id="profileFile" type="file" accept="image/*"></label>
+        <button class="btn primary" id="savePhoto" style="width:max-content">Update profile photo</button>
+        <p class="status" id="photoStatus" role="status"></p>
+      </section>
+    </div>
 
     <!-- ===== POSTS ===== -->
     <div id="viewPosts" style="display:grid;gap:20px">
@@ -156,8 +168,30 @@
   };
   if($('token').value){ $('unlock').click(); }
   $('lock').onclick=function(){ try{localStorage.removeItem('adm_token');}catch(e){} location.reload(); };
-  function tab(p){ $('viewPosts').hidden=!p; $('viewProjects').hidden=p; $('tabPosts').classList.toggle('on',p); $('tabProjects').classList.toggle('on',!p); }
-  $('tabPosts').onclick=function(){tab(true)}; $('tabProjects').onclick=function(){tab(false)};
+  function tab(which){
+    if(which===true) which='posts'; if(which===false) which='projects';
+    $('viewPosts').hidden=which!=='posts'; $('viewProjects').hidden=which!=='projects'; $('viewPhoto').hidden=which!=='photo';
+    $('tabPosts').classList.toggle('on',which==='posts'); $('tabProjects').classList.toggle('on',which==='projects'); $('tabPhoto').classList.toggle('on',which==='photo');
+  }
+  $('tabPosts').onclick=function(){tab('posts')}; $('tabProjects').onclick=function(){tab('projects')}; $('tabPhoto').onclick=function(){tab('photo')};
+
+  $('profileFile').onchange=function(){
+    var f=this.files[0]; if(f) $('photoPreview').src=URL.createObjectURL(f);
+  };
+  $('savePhoto').onclick=function(){
+    var st=$('photoStatus'), f=$('profileFile').files[0];
+    if(!f){say(st,'Choose a photo first.','err');return;}
+    if(f.size>10*1024*1024){say(st,'Keep the photo under 10 MB.','err');return;}
+    $('savePhoto').disabled=true; say(st,'Uploading photo…');
+    gh(rp('assets/profile.jpg')+'?ref='+S.branch+'&t='+Date.now()).then(function(x){return x.sha;}).catch(function(){return null;}).then(function(sha){
+      return fileB64(f).then(function(c){
+        var b={message:'Update profile photo',content:c,branch:S.branch}; if(sha) b.sha=sha;
+        return gh(rp('assets/profile.jpg'),{method:'PUT',body:JSON.stringify(b)});
+      });
+    }).then(function(){
+      say(st,'Updated! Refresh your site in ~1 minute (Ctrl+Shift+R).','ok'); $('profileFile').value='';
+    }).catch(function(e){say(st,'Failed: '+e.message,'err');}).then(function(){$('savePhoto').disabled=false;});
+  };
 
   /* ---------- POSTS ---------- */
   function loadPosts(){

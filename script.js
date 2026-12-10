@@ -22,6 +22,49 @@
   // ---- Footer year ----
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  // ---- Dynamic hero: rotating typewriter phrase, 3D photo tilt, ambient cursor glow ----
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rot = document.getElementById('rot');
+  if (rot && !reduced) {
+    var phrases = ['automated workflows', 'live dashboards', 'audit-ready systems', 'scalable tools'];
+    var pi = 0, ci = phrases[0].length, del = true;
+    (function tick() {
+      var word = phrases[pi];
+      if (!del) {
+        ci++;
+        rot.textContent = word.slice(0, ci);
+        if (ci === word.length) { del = true; setTimeout(tick, 2000); return; }
+        setTimeout(tick, 70);
+      } else {
+        ci--;
+        rot.textContent = word.slice(0, ci);
+        if (ci === 0) { del = false; pi = (pi + 1) % phrases.length; setTimeout(tick, 320); return; }
+        setTimeout(tick, 38);
+      }
+    })();
+  }
+
+  var tilt = document.getElementById('tilt');
+  if (tilt && !reduced) {
+    tilt.addEventListener('mousemove', function (e) {
+      var r = tilt.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      tilt.style.transform = 'perspective(700px) rotateY(' + (x * 14) + 'deg) rotateX(' + (-y * 14) + 'deg)';
+    });
+    tilt.addEventListener('mouseleave', function () { tilt.style.transform = ''; });
+  }
+
+  var glow = document.getElementById('glow');
+  if (glow && !reduced && matchMedia('(pointer: fine)').matches) {
+    addEventListener('mousemove', function (e) {
+      glow.style.opacity = '1';
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () { glow.style.opacity = '0'; });
+  }
+
   // ---- Interactive "how I automate" flow in hero ----
   var steps = [
     'Something kicks it off: a form, a request, an email or a schedule. No more chasing people on chat.',
