@@ -1,0 +1,30 @@
+[
+  {
+    "id": "linkedin",
+    "category": "LINKEDIN",
+    "label": "LinkedIn",
+    "display": "linkedin.com/in/sarveshagarwal18",
+    "url": "https://www.linkedin.com/in/sarveshagarwal18"
+  },
+  {
+    "id": "email",
+    "category": "EMAIL",
+    "label": "Email",
+    "display": "sarveshagarwal87@gmail.com",
+    "url": "mailto:sarveshagarwal87@gmail.com"
+  },
+  {
+    "id": "github",
+    "category": "GITHUB",
+    "label": "GitHub",
+    "display": "github.com/sarvesh0135",
+    "url": "https://github.com/sarvesh0135"
+  },
+  {
+    "id": "whatsapp",
+    "category": "WHATSAPP / PHONE",
+    "label": "WhatsApp",
+    "display": "+91 80967 16693",
+    "url": "https://wa.me/918096716693"
+  }
+]

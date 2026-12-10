@@ -45,9 +45,9 @@
   </section>
 
   <div id="app" hidden style="display:grid;gap:20px">
-    <div class="tabs"><button class="btn plain on" id="tabPosts">Blog posts</button><button class="btn plain" id="tabProjects">Projects</button><button class="btn plain" id="tabPhoto">Profile photo</button><button class="btn plain" id="lock" style="flex:0 0 auto">Lock</button></div>
+    <div class="tabs"><button class="btn plain on" id="tabPosts">Blog posts</button><button class="btn plain" id="tabProjects">Projects</button><button class="btn plain" id="tabPhoto">Photo, Resume &amp; Links</button><button class="btn plain" id="lock" style="flex:0 0 auto">Lock</button></div>
 
-    <!-- ===== PROFILE PHOTO ===== -->
+    <!-- ===== PROFILE PHOTO & RESUME ===== -->
     <div id="viewPhoto" style="display:grid;gap:20px" hidden>
       <section class="panel">
         <h2 style="margin:0">Profile photo</h2>
@@ -56,6 +56,25 @@
         <label>Choose photo (JPG / PNG / WebP)<input id="profileFile" type="file" accept="image/*"></label>
         <button class="btn primary" id="savePhoto" style="width:max-content">Update profile photo</button>
         <p class="status" id="photoStatus" role="status"></p>
+      </section>
+      <section class="panel">
+        <h2 style="margin:0">Resume (PDF)</h2>
+        <p class="muted">Upload your latest resume PDF so all <b>Resume ↓</b> download buttons on your site serve it (<code>assets/resume.pdf</code>).</p>
+        <label>Choose PDF file<input id="resumeFile" type="file" accept="application/pdf,.pdf"></label>
+        <button class="btn primary" id="saveResume" style="width:max-content">Upload resume PDF</button>
+        <p class="status" id="resumeStatus" role="status"></p>
+      </section>
+      <section class="panel">
+        <h2 style="margin:0">Social &amp; Profile Links</h2>
+        <p class="muted">Add any link (LinkedIn, YouTube, Notion, Calendly, X, etc.). Updates your Hero, Contact, and Footer automatically.</p>
+        <div class="row">
+          <label>Short label<input id="lLabel" placeholder="e.g. YouTube, Calendly"></label>
+          <label>Display text (optional)<input id="lDisplay" placeholder="e.g. youtube.com/@sarvesh"></label>
+        </div>
+        <label>URL (include https:// or mailto:)<input id="lUrl" placeholder="https://..."></label>
+        <button class="btn primary" id="addLink" style="width:max-content">Add link</button>
+        <p class="status" id="linkStatus" role="status"></p>
+        <div class="plist" id="linkList"></div>
       </section>
     </div>
 
@@ -163,7 +182,7 @@
       if(!r.permissions||!r.permissions.push) throw new Error('This token cannot write to the repo (needs Contents: Read and write).');
       S.branch=r.default_branch;
       try{localStorage.setItem('adm_owner',S.owner);localStorage.setItem('adm_repo',S.repo);localStorage.setItem('adm_token',S.token);}catch(e){}
-      $('login').hidden=true;$('app').hidden=false; loadPosts(); loadProjects();
+      $('login').hidden=true;$('app').hidden=false; loadPosts(); loadProjects(); loadLinks();
     }).catch(function(e){say($('loginStatus'),'Could not unlock: '+e.message,'err');});
   };
   if($('token').value){ $('unlock').click(); }
@@ -191,6 +210,54 @@
     }).then(function(){
       say(st,'Updated! Refresh your site in ~1 minute (Ctrl+Shift+R).','ok'); $('profileFile').value='';
     }).catch(function(e){say(st,'Failed: '+e.message,'err');}).then(function(){$('savePhoto').disabled=false;});
+  };
+  $('saveResume').onclick=function(){
+    var st=$('resumeStatus'), f=$('resumeFile').files[0];
+    if(!f){say(st,'Choose a PDF file first.','err');return;}
+    if(f.size>15*1024*1024){say(st,'Keep the PDF under 15 MB.','err');return;}
+    $('saveResume').disabled=true; say(st,'Uploading resume…');
+    gh(rp('assets/resume.pdf')+'?ref='+S.branch+'&t='+Date.now()).then(function(x){return x.sha;}).catch(function(){return null;}).then(function(sha){
+      return fileB64(f).then(function(c){
+        var b={message:'Update resume PDF',content:c,branch:S.branch}; if(sha) b.sha=sha;
+        return gh(rp('assets/resume.pdf'),{method:'PUT',body:JSON.stringify(b)});
+      });
+    }).then(function(){
+      say(st,'Resume uploaded! It will download cleanly in ~1 minute.','ok'); $('resumeFile').value='';
+    }).catch(function(e){say(st,'Failed: '+e.message,'err');}).then(function(){$('saveResume').disabled=false;});
+  };
+
+  /* ---------- LINKS ---------- */
+  function loadLinks(){
+    getJson('links.json').then(function(d){
+      var box=$('linkList'); box.innerHTML='';
+      if(!d.list.length){box.innerHTML='<p class="muted">No links yet.</p>';return;}
+      d.list.forEach(function(x,i){
+        var el=document.createElement('div'); el.className='pitem';
+        el.innerHTML='<span><b></b> <span class="muted"></span></span><span class="acts"></span>';
+        el.querySelector('b').textContent=x.label; el.querySelector('.muted').textContent=x.display||x.url;
+        var a=el.querySelector('.acts');
+        a.append(
+          mk('↑','btn sm plain',function(){moveLink(i,-1)}),
+          mk('↓','btn sm plain',function(){moveLink(i,1)}),
+          mk('Delete','btn sm danger',function(){
+            if(!confirm('Remove link "'+x.label+'"?'))return;
+            update('links.json',function(l){return l.filter(function(y){return y.id!==x.id});},'Remove link').then(loadLinks).catch(function(e){alert(e.message)});
+          })
+        );
+        box.appendChild(el);
+      });
+    }).catch(function(e){ $('linkList').textContent='Could not load links: '+e.message; });
+  }
+  function moveLink(i,d){ update('links.json',function(l){var j=i+d; if(j<0||j>=l.length)return l; var t=l[i];l[i]=l[j];l[j]=t;return l;},'Reorder links').then(loadLinks).catch(function(e){alert(e.message)}); }
+  $('addLink').onclick=function(){
+    var st=$('linkStatus'), label=$('lLabel').value.trim(), url=$('lUrl').value.trim(), disp=$('lDisplay').value.trim();
+    if(!label||!url){say(st,'Enter both a label and a URL.','err');return;}
+    $('addLink').disabled=true; say(st,'Saving link…');
+    var item={id:slug(label)+'-'+Date.now().toString(36),category:label.toUpperCase(),label:label,display:disp||url.replace(/^https?:\/\/|^mailto:/,''),url:url};
+    update('links.json',function(l){l.push(item);return l;},'Add link: '+label).then(function(){
+      say(st,'Added! Appears on your site in ~1 minute.','ok');
+      $('lLabel').value='';$('lDisplay').value='';$('lUrl').value=''; loadLinks();
+    }).catch(function(e){say(st,'Failed: '+e.message,'err');}).then(function(){$('addLink').disabled=false;});
   };
 
   /* ---------- POSTS ---------- */

@@ -341,6 +341,32 @@
     lbox.addEventListener('click', function (e) { if (e.target === lbox || e.target.closest('.lbox-close')) lbox.close(); });
   }
 
+  // ---- Dynamic Links: load links.json (managed via admin.html) ----
+  fetch('links.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (links) {
+    if (!Array.isArray(links) || !links.length) return;
+    var heroRow = document.querySelector('.social-row');
+    if (heroRow) {
+      heroRow.innerHTML = links.map(function (l) {
+        var ext = l.url.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '';
+        return '<a href="' + esc(l.url) + '"' + ext + '>' + esc(l.label) + ' ↗</a>';
+      }).join('');
+    }
+    var contactList = document.querySelector('.contact-links');
+    if (contactList) {
+      contactList.innerHTML = links.map(function (l) {
+        var ext = l.url.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '';
+        return '<li><a class="spot-card" href="' + esc(l.url) + '"' + ext + '><span class="mono">' + esc(l.category || l.label.toUpperCase()) + '</span><strong>' + esc(l.display || l.url.replace(/^https?:\/\/|^mailto:/, '')) + ' ↗</strong></a></li>';
+      }).join('');
+    }
+    var footLinks = document.querySelector('.foot-links');
+    if (footLinks) {
+      footLinks.innerHTML = links.map(function (l) {
+        var ext = l.url.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '';
+        return '<a href="' + esc(l.url) + '"' + ext + '>' + esc(l.label) + '</a>';
+      }).join('') + '<a class="btn primary sm" href="assets/resume.pdf" download>Resume ↓</a>';
+    }
+  }).catch(function () {});
+
   // ---- Projects: load projects.json (managed via admin.html) ----
   function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
   function gallery(p) {
