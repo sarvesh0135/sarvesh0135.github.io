@@ -50,6 +50,28 @@
     bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
   }, { passive: true });
 
+  // ---- Projects: load projects.json (managed from admin.html) ----
+  function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function projectHtml(p) {
+    var h = '<span class="badge">' + esc(p.badge || 'Project') + '</span><h3>' + esc(p.title) + '</h3>' +
+      (p.summary ? '<p class="lead2">' + esc(p.summary) + '</p>' : '') + (p.role ? '<p><strong>My role:</strong> ' + esc(p.role) + '</p>' : '') +
+      (p.image ? '<img class="p-img" src="' + esc(p.image) + '" alt="' + esc(p.title) + '" loading="lazy">' : '');
+    (p.sections || []).forEach(function (s) {
+      h += '<h4>' + esc(s.heading) + '</h4>';
+      s.blocks.forEach(function (b) {
+        if (b.t === 'p') b.items.forEach(function (t) { h += '<p>' + rich(t) + '</p>'; });
+        else h += '<' + b.t + ' class="' + (b.t === 'ol' ? 'steps' : 'tick') + '">' + b.items.map(function (t) { return '<li>' + rich(t) + '</li>'; }).join('') + '</' + b.t + '>';
+      });
+    });
+    if (p.tech && p.tech.length) h += '<h4>Technology</h4><div class="chips sm">' + p.tech.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
+    if (p.links && p.links.length) h += '<div class="work">' + p.links.map(function (l, k) { return '<a class="btn ' + (k ? 'ghost' : 'primary') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>';
+    return h;
+  }
+  fetch('projects.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+    var box = document.getElementById('projectList');
+    d.forEach(function (p) { var a = document.createElement('article'); a.className = 'feature in'; a.id = p.id || ''; a.innerHTML = projectHtml(p); box.appendChild(a); });
+    document.getElementById('projectsEmpty').hidden = d.length > 0;
+  }).catch(function () { document.getElementById('projectsEmpty').hidden = false; });
   // ---- Blog: load posts.json (written by admin.html) ----
   var box = document.getElementById('posts'), dlg = document.getElementById('postDlg'), list = [];
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
@@ -142,6 +164,7 @@
       .catch(function () { status.className = 'status err'; status.textContent = 'Something went wrong. Please email me directly.'; });
   });
 })();
+
 
 
 
