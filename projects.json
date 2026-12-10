@@ -116,12 +116,7 @@
     "badge": "Personal project · in daily use",
     "role": "Designer, developer and sole user",
     "summary": "A personal money tracker I designed and built for myself, and use to run my own finances.",
-    "images": [
-      "assets/projects/mxhq5ypg-Screenshot_2026-12-10_211103.png",
-      "assets/projects/mxhq60kt-Screenshot_2026-12-10_211049.png",
-      "assets/projects/mxhq62f1-Screenshot_2026-12-10_211023.png",
-      "assets/projects/mxhq648u-Screenshot_2026-12-10_211011.png"
-    ],
+    "images": [],
     "sections": [
       {
         "heading": "Why I built it",
