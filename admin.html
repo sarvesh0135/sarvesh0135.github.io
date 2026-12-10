@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — publish a post</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+ body{padding:30px 0 80px}
+ .wrap{width:min(760px,92%);margin:auto;display:grid;gap:20px}
+ .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:14px}
+ h1{margin:0}.muted{color:var(--muted);font-size:.9rem}
+ .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .plist{display:grid;gap:8px}.pitem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px}
+ .btn.danger{background:#ef4444;color:#fff;padding:6px 14px}
+ .files{font-size:.85rem;color:var(--muted)}
+ code{background:var(--bg2);padding:2px 6px;border-radius:6px}
+ @media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔒 Owner area</h1>
+  <p class="muted">Only someone holding your GitHub access token can publish. Visitors cannot post, even if they find this page. <a href="index.html">← Back to site</a></p>
+
+  <!-- LOGIN -->
+  <section class="panel" id="login">
+    <h2 style="margin:0">Unlock</h2>
+    <div class="row">
+      <label>GitHub username<input id="owner" value="sarvesh0135"></label>
+      <label>Repository<input id="repo" value="sarvesh0135.github.io"></label>
+    </div>
+    <label>Access token (kept only in this browser)<input id="token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
+    <button class="btn primary" id="unlock">Unlock</button>
+    <p class="status" id="loginStatus" role="status"></p>
+    <details class="muted"><summary>How do I get a token? (one time, 2 minutes)</summary>
+      <ol>
+        <li>GitHub → profile photo → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+        <li>Repository access: <b>Only select repositories</b> → your <code>sarvesh0135.github.io</code> repo.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+        <li>Set an expiry, generate, and paste the token above. Never share it.</li>
+      </ol></details>
+  </section>
+
+  <!-- COMPOSER -->
+  <section class="panel" id="composer" hidden>
+    <h2 style="margin:0">New post</h2>
+    <label>Title<input id="title" required></label>
+    <div class="row">
+      <label>Date<input id="date" type="date"></label>
+      <label>Tag<input id="tag" placeholder="e.g. Finmo, Plant automation"></label>
+    </div>
+    <label>Short summary (shown on the card)<textarea id="summary" rows="2"></textarea></label>
+    <label>Full text (blank line = new paragraph)<textarea id="body" rows="8"></textarea></label>
+    <label>Photos &amp; videos (choose several)
+      <input id="files" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple></label>
+    <p class="files" id="fileInfo">Photos up to ~10 MB each are best. Videos under ~25 MB work here. For longer videos, upload to YouTube (Unlisted) and paste the link below.</p>
+    <label>YouTube links (optional, one per line)<textarea id="yt" rows="2"></textarea></label>
+    <button class="btn primary" id="publish">Publish</button>
+    <p class="status" id="pubStatus" role="status"></p>
+  </section>
+
+  <!-- MANAGE -->
+  <section class="panel" id="manage" hidden>
+    <h2 style="margin:0">Published posts</h2>
+    <div class="plist" id="plist"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  var API='https://api.github.com', S={};
+  try{ ['owner','repo','token'].forEach(function(k){var v=localStorage.getItem('adm_'+k); if(v)$(k).value=v;}); }catch(e){}
+  $('date').valueAsDate=new Date();
+
+  function gh(path,opt){
+    opt=opt||{}; opt.headers=Object.assign({Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json'},opt.headers||{});
+    return fetch(API+path,opt).then(function(r){return r.json().then(function(j){ if(!r.ok) throw new Error(j.message||r.status); return j;});});
+  }
+  function b64text(s){return btoa(unescape(encodeURIComponent(s)));}
+  function fromB64(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,''))));}
+  function fileB64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=no;r.readAsDataURL(f);});}
+  function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'post';}
+  function say(el,msg,cls){el.textContent=msg;el.className='status '+(cls||'');}
+  var repoPath=function(){return '/repos/'+S.owner+'/'+S.repo+'/contents/';};
+
+  function getPosts(){
+    return gh(repoPath()+'posts.json?ref='+S.branch).then(function(f){ return {sha:f.sha,list:JSON.parse(fromB64(f.content)||'[]')}; });
+  }
+  function savePosts(list,sha,msg){
+    return gh(repoPath()+'posts.json',{method:'PUT',body:JSON.stringify({message:msg,content:b64text(JSON.stringify(list,null,2)),sha:sha,branch:S.branch})});
+  }
+
+  $('unlock').onclick=function(){
+    S.owner=$('owner').value.trim(); S.repo=$('repo').value.trim(); S.token=$('token').value.trim();
+    say($('loginStatus'),'Checking…');
+    gh('/repos/'+S.owner+'/'+S.repo).then(function(r){
+      if(!r.permissions||!r.permissions.push) throw new Error('This token cannot write to the repo.');
+      S.branch=r.default_branch;
+      try{localStorage.setItem('adm_owner',S.owner);localStorage.setItem('adm_repo',S.repo);localStorage.setItem('adm_token',S.token);}catch(e){}
+      $('login').hidden=true;$('composer').hidden=false;$('manage').hidden=false; loadList();
+    }).catch(function(e){say($('loginStatus'),'Could not unlock: '+e.message,'err');});
+  };
+  if($('token').value){ $('unlock').click(); }
+
+  function loadList(){
+    getPosts().then(function(p){
+      var box=$('plist'); box.innerHTML='';
+      if(!p.list.length){box.innerHTML='<p class="muted">No posts yet.</p>';return;}
+      p.list.forEach(function(x,i){
+        var d=document.createElement('div');d.className='pitem';
+        d.innerHTML='<span><b></b> <span class="muted"></span></span>';
+        d.querySelector('b').textContent=x.title; d.querySelector('.muted').textContent=x.date;
+        var b=document.createElement('button');b.className='btn danger';b.textContent='Delete';
+        b.onclick=function(){ if(!confirm('Delete "'+x.title+'"?'))return;
+          getPosts().then(function(q){ q.list=q.list.filter(function(y){return y.id!==x.id}); return savePosts(q.list,q.sha,'Delete post');}).then(loadList).catch(function(e){alert(e.message)}); };
+        d.appendChild(b); box.appendChild(d);
+      });
+    }).catch(function(e){ $('plist').textContent='Could not load posts.json: '+e.message; });
+  }
+
+  $('publish').onclick=function(){
+    var title=$('title').value.trim(); if(!title){say($('pubStatus'),'Please add a title.','err');return;}
+    var id=Date.now().toString(36), folder='assets/posts/'+$('date').value+'-'+slug(title)+'/';
+    var files=[].slice.call($('files').files), media=[];
+    for(var i=0;i<files.length;i++){ if(files[i].size>40*1024*1024){say($('pubStatus'),files[i].name+' is over 40 MB. Use a YouTube link instead.','err');return;} }
+    $('publish').disabled=true; say($('pubStatus'),'Uploading…');
+    var chain=Promise.resolve();
+    files.forEach(function(f,n){
+      chain=chain.then(function(){
+        say($('pubStatus'),'Uploading '+(n+1)+' of '+files.length+': '+f.name);
+        var name=Date.now().toString(36)+'-'+f.name.replace(/[^\w.\-]+/g,'_');
+        return fileB64(f).then(function(c){
+          return gh(repoPath()+folder+name,{method:'PUT',body:JSON.stringify({message:'Add media',content:c,branch:S.branch})});
+        }).then(function(){ media.push({type:f.type.indexOf('video')===0?'video':'image',src:folder+name}); });
+      });
+    });
+    chain.then(function(){
+      $('yt').value.split('\n').map(function(s){return s.trim()}).filter(Boolean).forEach(function(u){media.push({type:'youtube',src:u});});
+      say($('pubStatus'),'Saving post…');
+      return getPosts();
+    }).then(function(p){
+      p.list.unshift({id:id,title:title,date:$('date').value,tag:$('tag').value.trim(),summary:$('summary').value.trim(),
+        body:$('body').value.split(/\n\s*\n/).map(function(s){return s.trim()}).filter(Boolean),media:media});
+      return savePosts(p.list,p.sha,'Publish: '+title);
+    }).then(function(){
+      say($('pubStatus'),'Published! It appears on your site in about a minute.','ok');
+      ['title','tag','summary','body','yt','files'].forEach(function(k){$(k).value='';}); loadList();
+    }).catch(function(e){say($('pubStatus'),'Failed: '+e.message,'err');})
+      .then(function(){$('publish').disabled=false;});
+  };
+})();
+</script>
+</body>
+</html>
