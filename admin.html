@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -79,7 +79,8 @@
 
   function gh(path,opt){
     opt=opt||{}; opt.headers=Object.assign({Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json'},opt.headers||{});
-    return fetch(API+path,opt).then(function(r){return r.json().then(function(j){ if(!r.ok) throw new Error(j.message||r.status); return j;});});
+    var ac=new AbortController(); var tm=setTimeout(function(){ac.abort()},20000); opt.signal=ac.signal;
+    return Promise.resolve().then(function(){return fetch(API+path,opt)}).then(function(r){clearTimeout(tm);return r.json().then(function(j){ if(!r.ok) throw new Error(j.message||r.status); return j;});}).catch(function(e){clearTimeout(tm); if(e.name==='AbortError') throw new Error('Timed out. Check your internet connection.'); if(e instanceof TypeError) throw new Error('Could not reach GitHub or the token has invalid characters. Re-copy the token.'); throw e;});
   }
   function b64text(s){return btoa(unescape(encodeURIComponent(s)));}
   function fromB64(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,''))));}
@@ -96,7 +97,7 @@
   }
 
   $('unlock').onclick=function(){
-    S.owner=$('owner').value.trim(); S.repo=$('repo').value.trim(); S.token=$('token').value.trim();
+    S.owner=$('owner').value.trim(); S.repo=$('repo').value.trim(); S.token=$('token').value.replace(/\s+/g,'');
     say($('loginStatus'),'Checking…');
     gh('/repos/'+S.owner+'/'+S.repo).then(function(r){
       if(!r.permissions||!r.permissions.push) throw new Error('This token cannot write to the repo.');
@@ -157,3 +158,4 @@
 </script>
 </body>
 </html>
+
