@@ -7,164 +7,64 @@
     "role": "Product owner and workflow designer",
     "image": "",
     "sections": [
-      {
-        "heading": "The problem",
-        "blocks": [
-          {
-            "t": "p",
-            "items": [
-              "Corporate sites across India rely on living plants. When plants died or were damaged, replacement requests travelled through WhatsApp messages and phone calls. The result:"
-            ]
-          },
-          {
-            "t": "ul",
-            "items": [
-              "No audit trail of who approved what",
-              "No control over replacement spend",
-              "No visibility into why plants were dying",
-              "No clear record of what the nursery actually delivered"
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "The solution",
-        "blocks": [
-          {
-            "t": "p",
-            "items": [
-              "One system that takes a request from the site floor all the way to nursery delivery, with the right people approving at the right time."
-            ]
-          },
-          {
-            "t": "ol",
-            "items": [
-              "**Request from any phone.** Site staff pick their site and raise a request in minutes: multiple plants, planter type, floor and location, quantity, priority, required date and a damage photo. Drafts autosave, so nothing is lost on a weak network.",
-              "**Structured reasons, smarter data.** Every request needs a reason. For high plant mortality, the requester also picks a specific cause (overwatering, low light, pests, AC draft). Routine requests become a plant-health dataset.",
-              "**Three-level approval, line by line.** Site ASM → Regional Admin → Regional Manager. Approvers can approve, reject or swap any plant for a more cost-appropriate option. Each plant line has its own approval ID, secured with a personal PIN.",
-              "**A budget rule that keeps things moving.** Each site has a monthly allowance based on a percentage of its billing. Requests within it are approved quickly after first review; requests above it escalate to management.",
-              "**Nursery fulfilment tracking.** The team logs delivery documents and plants actually received, so approved and delivered quantities can always be compared.",
-              "**Live visibility for everyone.** A tracker filtered by region, city, status and damage cause; a portal for site staff to follow their orders; a one-page pending queue; an analytics dashboard; and one daily summary email instead of a flood of notifications."
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Key design decisions",
-        "blocks": [
-          {
-            "t": "ul",
-            "items": [
-              "**Approval per plant line, not per order:** one bad line item doesn't block the rest",
-              "**Unique ID for every plant line:** clear traceability from request to delivery",
-              "**Personal PINs instead of logins:** fast and practical for field teams",
-              "**Budget-based auto-approval:** speeds up small requests, protects spend",
-              "**Mandatory damage cause:** turns operations into data",
-              "**Daily digest email:** fewer interruptions, higher response",
-              "**Built on Google Workspace:** no new software or infrastructure to buy"
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Impact",
-        "blocks": [
-          {
-            "t": "p",
-            "items": [
-              "Replaced informal chat-based requests with an auditable, trackable workflow across regions."
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "What I learned",
-        "blocks": [
-          {
-            "t": "ul",
-            "items": [
-              "Good process design matters more than fancy software.",
-              "The best approval systems make the common case fast and the exception visible.",
-              "Design for the phone and poor connectivity first.",
-              "Data collected at the point of work beats reports compiled later."
-            ]
-          }
-        ]
-      }
+      { "heading": "The problem", "blocks": [
+        { "t": "p", "items": ["Corporate sites across India rely on living plants. When plants died or were damaged, replacement requests travelled through WhatsApp messages and phone calls. The result:"] },
+        { "t": "ul", "items": ["No audit trail of who approved what", "No control over replacement spend", "No visibility into why plants were dying", "No clear record of what the nursery actually delivered"] }
+      ]},
+      { "heading": "The solution", "blocks": [
+        { "t": "p", "items": ["One system that takes a request from the site floor all the way to nursery delivery, with the right people approving at the right time."] },
+        { "t": "ol", "items": [
+          "**Request from any phone.** Site staff pick their site and raise a request in minutes: multiple plants, planter type, floor and location, quantity, priority, required date and a damage photo. Drafts autosave, so nothing is lost on a weak network.",
+          "**Structured reasons, smarter data.** Every request needs a reason. For high plant mortality, the requester also picks a specific cause (overwatering, low light, pests, AC draft). Routine requests become a plant-health dataset.",
+          "**Three-level approval, line by line.** Site ASM → Regional Admin → Regional Manager. Approvers can approve, reject or swap any plant for a more cost-appropriate option. Each plant line has its own approval ID, secured with a personal PIN.",
+          "**A budget rule that keeps things moving.** Each site has a monthly allowance based on a percentage of its billing. Requests within it are approved quickly after first review; requests above it escalate to management.",
+          "**Nursery fulfilment tracking.** The team logs delivery documents and plants actually received, so approved and delivered quantities can always be compared.",
+          "**Live visibility for everyone.** A tracker filtered by region, city, status and damage cause; a portal for site staff to follow their orders; a one-page pending queue; an analytics dashboard; and one daily summary email instead of a flood of notifications."
+        ]}
+      ]},
+      { "heading": "Key design decisions", "blocks": [
+        { "t": "ul", "items": [
+          "**Approval per plant line, not per order:** one bad line item doesn't block the rest",
+          "**Unique ID for every plant line:** clear traceability from request to delivery",
+          "**Personal PINs instead of logins:** fast and practical for field teams",
+          "**Budget-based auto-approval:** speeds up small requests, protects spend",
+          "**Mandatory damage cause:** turns operations into data",
+          "**Daily digest email:** fewer interruptions, higher response",
+          "**Built on Google Workspace:** no new software or infrastructure to buy"
+        ]}
+      ]},
+      { "heading": "Impact", "blocks": [
+        { "t": "p", "items": ["Replaced informal chat-based requests with an auditable, trackable workflow across regions."] }
+      ]},
+      { "heading": "What I learned", "blocks": [
+        { "t": "ul", "items": ["Good process design matters more than fancy software.", "The best approval systems make the common case fast and the exception visible.", "Design for the phone and poor connectivity first.", "Data collected at the point of work beats reports compiled later."] }
+      ]}
     ],
-    "tech": [
-      "Google Apps Script",
-      "Google Sheets",
-      "Google Drive",
-      "Email delivery",
-      "Chart.js"
-    ],
+    "tech": ["Google Workspace", "Google Sheets", "Google Drive", "Workflow Automation", "Email Digests"],
     "links": [
-      {
-        "label": "Get in touch",
-        "url": "mailto:sarveshagarwal87@gmail.com?subject=Workflow%20automation%20enquiry"
-      },
-      {
-        "label": "Call 80967 16693",
-        "url": "tel:+918096716693"
-      }
+      { "label": "Get in touch", "url": "mailto:sarveshagarwal87@gmail.com?subject=Workflow%20automation%20enquiry" },
+      { "label": "Call 80967 16693", "url": "tel:+918096716693" }
     ]
   },
   {
     "id": "finmo",
-    "title": "Finmo: Smart Personal Finance & Wealth Tracker",
     "badge": "Personal project · in daily use",
-    "role": "Designer, developer and sole user",
+    "title": "Finmo: Smart Personal Finance & Wealth Tracker",
     "summary": "A personal money tracker I designed and built for myself, and use to run my own finances.",
-    "images": [
-      "assets/projects/mxhqg92i-Accounts.png",
-      "assets/projects/mxhqgb95-Bills_Dues.png",
-      "assets/projects/mxhqgdzj-Dashboard.png",
-      "assets/projects/mxhqgh40-Investment.png",
-      "assets/projects/mxhqgkpm-Monthly_Report.png",
-      "assets/projects/mxhqgnd9-Smart_Insights.png"
-    ],
+    "role": "Product designer & creator (personal use)",
+    "image": "",
     "sections": [
-      {
-        "heading": "Why I built it",
-        "blocks": [
-          {
-            "t": "p",
-            "items": [
-              "I wanted one clear place to see where my money goes and how my wealth is growing, without handing my data to a third-party app or paying a subscription."
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "What it is",
-        "blocks": [
-          {
-            "t": "ul",
-            "items": [
-              "A web app that installs on a phone like a native app (PWA)",
-              "Tracks personal finances and wealth in one place",
-              "Runs in the browser, so no server and no running cost"
-            ]
-          }
-        ]
-      }
+      { "heading": "Why I built it", "blocks": [
+        { "t": "p", "items": ["I wanted one clear place to see where my money goes and how my wealth is growing, without handing my data to a third-party app or paying a subscription."] }
+      ]},
+      { "heading": "What it is", "blocks": [
+        { "t": "ul", "items": ["A web app that installs on a phone like a native app (PWA)", "Tracks personal finances and wealth in one place", "Runs in the browser, so no server and no running cost"] }
+      ]}
     ],
-    "tech": [
-      "JavaScript",
-      "HTML / CSS",
-      "PWA",
-      "GitHub Pages"
-    ],
+    "tech": ["Product Design", "Personal Finance", "Mobile Web App (PWA)", "AI-Assisted Build"],
     "links": [
-      {
-        "label": "Open live app",
-        "url": "https://sarvesh0135.github.io/Finmo/"
-      },
-      {
-        "label": "View code",
-        "url": "https://github.com/sarvesh0135/Finmo"
-      }
+      { "label": "Open live app", "url": "https://sarvesh0135.github.io/Finmo/" },
+      { "label": "View code", "url": "https://github.com/sarvesh0135/Finmo" }
     ]
   }
 ]
