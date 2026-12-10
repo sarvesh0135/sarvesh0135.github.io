@@ -227,40 +227,57 @@
   </div>
 </section>
 
-<!-- ================= 4. INTERACTIVE ROI CALCULATOR ================= -->
-<section class="section alt" id="calculator">
+<!-- ================= 4. LIVE TASK ASSIGNER DEMO ================= -->
+<section class="section alt" id="taskdemo">
   <div class="container">
-    <div class="calc-card spot-card reveal">
-      <div class="calc-left">
-        <p class="kicker"><span class="mono">03 /</span> Impact Estimator</p>
-        <h2 class="title">What does manual follow-up actually cost?</h2>
-        <p class="sec-desc">Adjust the sliders to estimate how much team time a structured workflow frees up every month.</p>
-        <div class="calc-sliders">
-          <label>
-            <div class="lbl-row"><span>Active Sites / Teams</span><strong class="mono" id="cSitesVal">12</strong></div>
-            <input type="range" id="cSites" min="1" max="50" value="12">
-          </label>
-          <label>
-            <div class="lbl-row"><span>Requests per Site / Month</span><strong class="mono" id="cReqVal">8</strong></div>
-            <input type="range" id="cReq" min="1" max="30" value="8">
-          </label>
-          <label>
-            <div class="lbl-row"><span>Minutes Spent Chasing Each Manually</span><strong class="mono" id="cMinVal">25 min</strong></div>
-            <input type="range" id="cMin" min="5" max="60" step="5" value="25">
-          </label>
-        </div>
+    <div class="sec-head reveal">
+      <div>
+        <p class="kicker"><span class="mono">03 /</span> Live Automation Demo</p>
+        <h2 class="title">Test a live <span class="em">task assignment</span> workflow</h2>
       </div>
-      <div class="calc-right">
-        <div class="roi-box">
-          <span class="mono roi-k">ESTIMATED TIME RECLAIMED</span>
-          <div class="roi-big"><span id="roiHours">32</span><small>hrs / mo</small></div>
-          <p class="roi-sub">Assuming ~80% reduction in manual follow-ups, data entry, and approval chasing.</p>
-          <div class="roi-mini">
-            <div><b id="roiYear">384 hrs</b><span>Saved per year</span></div>
-            <div><b id="roiOrders">96</b><span>Tracked requests / mo</span></div>
-          </div>
-          <a class="btn primary full" href="#contact">Let's automate your workflow →</a>
+      <p class="sec-desc">Try it like a manager: enter a teammate's email, subject, and task. The workflow generates a tracked Task ID, logs it, and prepares an instant dispatch email.</p>
+    </div>
+
+    <div class="task-grid reveal">
+      <form class="task-form spot-card" id="taskForm">
+        <div class="row-2">
+          <label>Manager Name<input id="tManager" required placeholder="e.g. Rahul Verma"></label>
+          <label>Assignee Email ID<input id="tEmail" type="email" required placeholder="teammate@company.com"></label>
         </div>
+        <div class="row-2">
+          <label>Task Subject<input id="tSubject" required placeholder="e.g. Audit Hyderabad site POs"></label>
+          <label>Priority &amp; Due Date
+            <div class="row-2 tight">
+              <select id="tPriority">
+                <option value="HIGH">🔴 High</option>
+                <option value="MEDIUM" selected>🟡 Medium</option>
+                <option value="LOW">🟢 Low</option>
+              </select>
+              <input id="tDue" type="date" required>
+            </div>
+          </label>
+        </div>
+        <label>Task Description<textarea id="tDesc" rows="3" required placeholder="Describe what needs to be done, expected output, and any links..."></textarea></label>
+        <div class="task-actions">
+          <button class="btn primary" type="submit" id="tSubmit">Assign &amp; Open Email Dispatch →</button>
+          <button class="btn ghost" type="button" id="tMailto">Open in Mail App</button>
+        </div>
+        <p class="task-note mono">Demo runs in your browser: opens a pre-filled Gmail / mail draft to the assignee &amp; logs the Task ID below. In production, a Google Apps Script webhook sends it silently in the background.</p>
+      </form>
+
+      <div class="task-log spot-card">
+        <div class="log-head">
+          <div>
+            <span class="mono roi-k">LIVE DISPATCH LOG</span>
+            <h3>Assigned Tasks</h3>
+          </div>
+          <button class="btn subtle sm" type="button" id="tClear">Clear</button>
+        </div>
+        <div class="pipe-mini" id="tStatus">
+          <span class="pulse"></span>
+          <span class="mono" id="tStatusText">READY · Waiting for task payload</span>
+        </div>
+        <div class="t-list" id="tList"></div>
       </div>
     </div>
   </div>

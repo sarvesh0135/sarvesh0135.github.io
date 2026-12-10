@@ -229,23 +229,92 @@
     updateRule();
   }
 
-  // ---- Interactive ROI / Time-Saved Calculator ----
-  var cSites = $('cSites'), cReq = $('cReq'), cMin = $('cMin');
-  function updateROI() {
-    if (!cSites) return;
-    var sites = +cSites.value, req = +cReq.value, mins = +cMin.value;
-    $('cSitesVal').textContent = sites;
-    $('cReqVal').textContent = req;
-    $('cMinVal').textContent = mins + ' min';
-    var totalReq = sites * req;
-    var hrsSaved = Math.max(1, Math.round((totalReq * mins * 0.8) / 60));
-    $('roiHours').textContent = hrsSaved;
-    $('roiYear').textContent = (hrsSaved * 12).toLocaleString('en-IN') + ' hrs';
-    $('roiOrders').textContent = totalReq.toLocaleString('en-IN');
+  // ---- Live Task Assigner Demo (Generates Task ID, logs locally, dispatches email) ----
+  var taskForm = $('taskForm'), tList = $('tList'), tStatusText = $('tStatusText');
+  var tDue = $('tDue');
+  if (tDue) {
+    var d3 = new Date(); d3.setDate(d3.getDate() + 2);
+    tDue.value = d3.toISOString().slice(0, 10);
   }
-  if (cSites) {
-    [cSites, cReq, cMin].forEach(function (el) { el.addEventListener('input', updateROI); });
-    updateROI();
+  var tasks = [];
+  try { tasks = JSON.parse(localStorage.getItem('demo_tasks') || '[]'); } catch (e) { tasks = []; }
+  function saveTasks() { try { localStorage.setItem('demo_tasks', JSON.stringify(tasks.slice(0, 12))); } catch (e) {} }
+  function buildTaskEmail(t) {
+    var subj = '[' + t.id + ' · ' + t.priority + '] ' + t.subject;
+    var body = 'Hi,\n\nA new task has been assigned to you:\n\n' +
+      'Task ID: ' + t.id + '\n' +
+      'Assigned By: ' + t.manager + '\n' +
+      'Priority: ' + t.priority + '\n' +
+      'Due Date: ' + t.due + '\n\n' +
+      'Details:\n' + t.desc + '\n\n' +
+      '— Dispatched via Sarvesh Agarwal\'s Live Workflow Demo';
+    return { subj: subj, body: body };
+  }
+  function renderTasks() {
+    if (!tList) return;
+    tList.innerHTML = '';
+    if (!tasks.length) {
+      tList.innerHTML = '<p class="t-empty">No tasks dispatched yet. Fill the form on the left to test live.</p>';
+      return;
+    }
+    tasks.forEach(function (t, idx) {
+      var el = document.createElement('div');
+      el.className = 't-item' + (t.done ? ' done' : '');
+      el.innerHTML =
+        '<div class="t-top"><span class="mono t-id">' + esc(t.id) + '</span><span class="t-pri ' + esc(t.priority) + '">' + esc(t.priority) + '</span></div>' +
+        '<strong>' + esc(t.subject) + '</strong>' +
+        '<div class="t-meta">To: ' + esc(t.email) + ' · Due ' + esc(t.due) + ' · By ' + esc(t.manager) + '</div>' +
+        '<div class="t-foot">' +
+          '<button type="button" data-act="done" data-idx="' + idx + '">' + (t.done ? '↩ Reopen' : '✓ Mark Done') + '</button>' +
+          '<button type="button" data-act="copy" data-idx="' + idx + '">Copy Brief</button>' +
+          '<button type="button" data-act="gmail" data-idx="' + idx + '">Open Gmail ↗</button>' +
+        '</div>';
+      tList.appendChild(el);
+    });
+  }
+  function dispatchTask(mode) {
+    if (!taskForm.reportValidity()) return;
+    var t = {
+      id: 'TSK-' + Math.floor(1000 + Math.random() * 9000),
+      manager: $('tManager').value.trim(),
+      email: $('tEmail').value.trim(),
+      subject: $('tSubject').value.trim(),
+      priority: $('tPriority').value,
+      due: $('tDue').value,
+      desc: $('tDesc').value.trim(),
+      done: false
+    };
+    tasks.unshift(t);
+    saveTasks();
+    renderTasks();
+    var em = buildTaskEmail(t);
+    tStatusText.textContent = 'DISPATCHED · ' + t.id + ' queued for ' + t.email;
+    showToast('Task ' + t.id + ' created! Opening email dispatch...');
+    if (mode === 'mailto') {
+      location.href = 'mailto:' + encodeURIComponent(t.email) + '?subject=' + encodeURIComponent(em.subj) + '&body=' + encodeURIComponent(em.body);
+    } else {
+      window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(t.email) + '&su=' + encodeURIComponent(em.subj) + '&body=' + encodeURIComponent(em.body), '_blank');
+    }
+    $('tSubject').value = '';
+    $('tDesc').value = '';
+  }
+  if (taskForm) {
+    renderTasks();
+    taskForm.addEventListener('submit', function (e) { e.preventDefault(); dispatchTask('gmail'); });
+    $('tMailto').addEventListener('click', function () { dispatchTask('mailto'); });
+    $('tClear').addEventListener('click', function () { tasks = []; saveTasks(); renderTasks(); tStatusText.textContent = 'READY · Waiting for task payload'; });
+    tList.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      var t = tasks[+b.dataset.idx]; if (!t) return;
+      if (b.dataset.act === 'done') { t.done = !t.done; saveTasks(); renderTasks(); }
+      else if (b.dataset.act === 'copy') {
+        var em = buildTaskEmail(t);
+        if (navigator.clipboard) navigator.clipboard.writeText(em.subj + '\n\n' + em.body).then(function () { showToast('Copied ' + t.id + ' brief!'); });
+      } else if (b.dataset.act === 'gmail') {
+        var em2 = buildTaskEmail(t);
+        window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(t.email) + '&su=' + encodeURIComponent(em2.subj) + '&body=' + encodeURIComponent(em2.body), '_blank');
+      }
+    });
   }
 
   // ---- Filterable Skills ----
@@ -366,7 +435,7 @@
   var commands = [
     { label: 'Interactive Workflow Simulator', hint: 'Section', run: function () { location.hash = '#simulator'; } },
     { label: 'Featured Projects (Plant Automation & Finmo)', hint: 'Section', run: function () { location.hash = '#projects'; } },
-    { label: 'Process ROI Calculator', hint: 'Tool', run: function () { location.hash = '#calculator'; } },
+    { label: 'Live Task Assigner Demo', hint: 'Tool', run: function () { location.hash = '#taskdemo'; } },
     { label: 'Experience, MBA & Certifications', hint: 'Section', run: function () { location.hash = '#experience'; } },
     { label: 'Skills & Toolkit', hint: 'Section', run: function () { location.hash = '#skills'; } },
     { label: 'Project Notes & Blog', hint: 'Section', run: function () { location.hash = '#blog'; } },
